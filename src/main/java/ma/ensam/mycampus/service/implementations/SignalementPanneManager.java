@@ -142,7 +142,7 @@ public class SignalementPanneManager implements SignalementPanneService {
         return signalementRepository.findByMaterielId(materielId);
     }
 
-    // ----- méthode privée -----
+    // méthode privée
 
     private void annulerReservationsFutures(Materiel materiel) {
         List<ReservationMateriel> futures = reservationRepository

@@ -186,7 +186,7 @@ public class ReservationSalleManager implements ReservationSalleService {
         reservationRepository.saveAll(aAnnuler);
     }
 
-    // ----- méthodes privées -----
+    // méthodes privées
 
     private boolean estOccupee(Long salleId, LocalDateTime debut, LocalDateTime fin) {
         return reservationRepository

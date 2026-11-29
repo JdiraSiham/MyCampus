@@ -22,7 +22,7 @@ public class SecurityConfig {
                         // Pages accessibles sans connexion
                         .requestMatchers("/login", "/error", "/css/**", "/webjars/**").permitAll()
 
-                        // ----- ADMIN -----
+                        // ADMIN
                         .requestMatchers("/types-document/**").hasRole("ADMIN")
 
                         // ----- GESTIONNAIRE -----
@@ -30,17 +30,17 @@ public class SecurityConfig {
                                 "/demandes/prete", "/demandes/rejeter")
                         .hasRole("GESTIONNAIRE")
 
-                        // ----- ETUDIANT -----
+                        // ETUDIANT
                         .requestMatchers("/demandes/nouvelle", "/demandes/deposer").hasRole("ETUDIANT")
 
                         // Étudiant (ses demandes) et gestionnaire
                         .requestMatchers("/demandes", "/demandes/detail")
                         .hasAnyRole("ETUDIANT", "GESTIONNAIRE")
 
-                        // ===== Imane : matériel, salles, réservations, signalements =====
+                        // matériel, salles, réservations, signalements
                         // (les règles les plus précises d'abord, puis la règle générale ; l'ADMIN n'y figure jamais)
 
-                        // --- GESTIONNAIRE seulement ---
+                        //  GESTIONNAIRE seulement
                         .requestMatchers("/materiels/nouveau", "/materiels/modifier", "/materiels/enregistrer",
                                 "/materiels/etat", "/materiels/desactiver",
                                 "/salles/nouveau", "/salles/modifier", "/salles/enregistrer",
@@ -52,7 +52,7 @@ public class SecurityConfig {
                                 "/signalements/cloturer")
                         .hasRole("GESTIONNAIRE")
 
-                        // --- ETUDIANT seulement (seul l'étudiant réserve et annule) ---
+                        // ETUDIANT seulement (seul l'étudiant réserve et annule)
                         .requestMatchers("/reservations-materiel/mes-reservations", "/reservations-materiel/nouvelle",
                                 "/reservations-materiel/reserver", "/reservations-materiel/annuler",
                                 "/reservations-salle/mes-reservations", "/reservations-salle/disponibles",
@@ -61,7 +61,7 @@ public class SecurityConfig {
                                 "/signalements/mes-signalements")
                         .hasRole("ETUDIANT")
 
-                        // --- ETUDIANT et GESTIONNAIRE (consultation, signalement) ---
+                        //  ETUDIANT et GESTIONNAIRE (consultation, signalement)
                         .requestMatchers("/materiels/**", "/salles/**",
                                 "/reservations-materiel/**", "/reservations-salle/**",
                                 "/signalements/**")

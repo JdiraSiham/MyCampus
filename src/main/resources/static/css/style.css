@@ -1,6 +1,6 @@
-/* ============================================================
+/*
    MyCampus : style commun (bleu et blanc, esprit site universitaire)
-   ============================================================ */
+   */
 
 :root {
     --mc-navy: #061f45;
@@ -36,7 +36,7 @@ main {
     flex: 1;
 }
 
-/* ---------- Bandeau supérieur ---------- */
+/*  Bandeau supérieur */
 .site-topbar {
     background: var(--mc-navy);
     color: #c9daf5;
@@ -84,7 +84,7 @@ main {
     color: var(--mc-primary-dark);
 }
 
-/* ---------- En-tête avec logo ---------- */
+/* En-tête avec logo */
 .site-header {
     background: #fff;
     padding: 1rem 0;
@@ -125,7 +125,7 @@ main {
     color: var(--mc-muted);
 }
 
-/* ---------- Menu principal ---------- */
+/* Menu principal */
 .site-nav {
     --bs-navbar-color: #fff;
     --bs-navbar-hover-color: #fff;
@@ -165,7 +165,7 @@ main {
     color: var(--mc-primary-dark);
 }
 
-/* ---------- Contenu : panneau blanc ---------- */
+/* Contenu : panneau blanc */
 main > section {
     background: #fff;
     border: 1px solid var(--mc-border);
@@ -210,7 +210,7 @@ main > section > .d-flex:first-child {
     border-bottom: 2px solid var(--mc-light);
 }
 
-/* ---------- Page d'accueil ---------- */
+/* Page d'accueil */
 .hero {
     position: relative;
     overflow: hidden;
@@ -336,7 +336,7 @@ main > section > .d-flex:first-child {
     font-size: 0.9rem;
 }
 
-/* ---------- Boutons ---------- */
+/*Boutons */
 .btn {
     border-radius: 0.55rem;
     font-weight: 600;
@@ -376,7 +376,7 @@ main > section > .d-flex:first-child {
     --bs-btn-active-border-color: #b9d0f1;
 }
 
-/* ---------- Formulaires ---------- */
+/*  Formulaires  */
 .form-label {
     font-weight: 600;
     color: var(--mc-primary-dark);
@@ -395,7 +395,7 @@ main > section > .d-flex:first-child {
     box-shadow: 0 0 0 0.2rem rgba(11, 78, 162, 0.15);
 }
 
-/* ---------- Tableaux ---------- */
+/*Tableaux  */
 .table {
     --bs-table-bg: transparent;
     --bs-table-striped-bg: transparent;
@@ -424,7 +424,7 @@ main > section > .d-flex:first-child {
     background-color: var(--mc-lighter);
 }
 
-/* ---------- Badges, alertes, cartes ---------- */
+/*Badges, alertes, cartes */
 .badge {
     font-weight: 600;
     padding: 0.45em 0.75em;
@@ -442,7 +442,7 @@ main > section > .d-flex:first-child {
     box-shadow: 0 1px 3px rgba(8, 48, 107, 0.08);
 }
 
-/* ---------- Pied de page ---------- */
+/*  Pied de page  */
 .site-footer {
     background: var(--mc-navy);
     color: #b9cdee;
@@ -477,7 +477,7 @@ main > section > .d-flex:first-child {
     font-size: 0.82rem;
 }
 
-/* ---------- Page de connexion ---------- */
+/* Page de connexion  */
 body.login-page {
     display: block;
     background: #fff;

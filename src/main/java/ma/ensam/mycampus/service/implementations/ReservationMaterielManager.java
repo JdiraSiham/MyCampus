@@ -172,7 +172,7 @@ public class ReservationMaterielManager implements ReservationMaterielService {
         reservationRepository.saveAll(aAnnuler);
     }
 
-    // ----- méthodes privées -----
+    // méthodes privées
 
     private void verifierQuantite(Materiel materiel, LocalDateTime debut, LocalDateTime fin) {
         List<ReservationMateriel> chevauchantes = reservationRepository
