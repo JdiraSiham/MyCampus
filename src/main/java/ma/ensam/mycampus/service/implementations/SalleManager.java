@@ -9,6 +9,7 @@ import ma.ensam.mycampus.service.interfaces.SalleService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,11 +22,14 @@ public class SalleManager implements SalleService {
 
     private final SalleRepository salleRepository;
     private final ReservationSalleRepository reservationSalleRepository;
+    private final Clock clock;
 
     public SalleManager(SalleRepository salleRepository,
-                        ReservationSalleRepository reservationSalleRepository) {
+                        ReservationSalleRepository reservationSalleRepository,
+                        Clock clock) {
         this.salleRepository = salleRepository;
         this.reservationSalleRepository = reservationSalleRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -72,7 +76,7 @@ public class SalleManager implements SalleService {
         Salle salle = trouverParId(id);
         boolean reservationsBloquantes = reservationSalleRepository
                 .existsBySalleIdAndStatutInAndDateFinAfter(
-                        id, STATUTS_BLOQUANTS, LocalDateTime.now());
+                        id, STATUTS_BLOQUANTS, LocalDateTime.now(clock));
         if (reservationsBloquantes) {
             throw new BusinessException(
                     "Impossible de désactiver cette salle : des réservations sont en cours ou à venir.");

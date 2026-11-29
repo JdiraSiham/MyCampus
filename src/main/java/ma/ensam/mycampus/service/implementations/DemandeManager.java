@@ -13,6 +13,7 @@ import ma.ensam.mycampus.service.interfaces.DemandeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,12 +26,15 @@ public class DemandeManager implements DemandeService {
     private final DemandeRepository demandeRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final TypeDocumentRepository typeDocumentRepository;
+    private final Clock clock;
 
     @Autowired
-    public DemandeManager(DemandeRepository demandeRepository, UtilisateurRepository utilisateurRepository, TypeDocumentRepository typeDocumentRepository) {
+    public DemandeManager(DemandeRepository demandeRepository, UtilisateurRepository utilisateurRepository,
+                          TypeDocumentRepository typeDocumentRepository, Clock clock) {
         this.demandeRepository = demandeRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.typeDocumentRepository = typeDocumentRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -98,7 +102,7 @@ public class DemandeManager implements DemandeService {
             throw new BusinessException("Seule une demande en cours peut être marquée prête.");
         }
         demande.setStatut(StatutDemande.PRETE);
-        demande.setDateTraitement(LocalDateTime.now());
+        demande.setDateTraitement(LocalDateTime.now(clock));
         return demandeRepository.save(demande);
     }
 
@@ -114,7 +118,7 @@ public class DemandeManager implements DemandeService {
         }
         demande.setStatut(StatutDemande.REJETEE);
         demande.setMotif(motif.trim());
-        demande.setDateTraitement(LocalDateTime.now());
+        demande.setDateTraitement(LocalDateTime.now(clock));
         return demandeRepository.save(demande);
     }
 

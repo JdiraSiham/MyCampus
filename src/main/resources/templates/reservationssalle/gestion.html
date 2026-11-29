@@ -63,7 +63,7 @@
                 <div class="text-muted small" th:if="${r.motif != null}" th:text="${r.motif}"></div>
             </td>
             <td>
-                <th:block th:if="${r.statut.name() == 'EN_ATTENTE'}">
+                <th:block th:if="${r.statut.name() == 'EN_ATTENTE' and r.dateFin.isAfter(#temporals.createNow())}">
                     <form class="d-inline" th:action="@{/reservations-salle/valider}" method="post">
                         <input type="hidden" name="id" th:value="${r.id}"/>
                         <button type="submit" class="btn btn-sm btn-primary">Valider</button>

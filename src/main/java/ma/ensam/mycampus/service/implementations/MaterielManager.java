@@ -10,6 +10,7 @@ import ma.ensam.mycampus.service.interfaces.MaterielService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -22,11 +23,14 @@ public class MaterielManager implements MaterielService {
 
     private final MaterielRepository materielRepository;
     private final ReservationMaterielRepository reservationMaterielRepository;
+    private final Clock clock;
 
     public MaterielManager(MaterielRepository materielRepository,
-                           ReservationMaterielRepository reservationMaterielRepository) {
+                           ReservationMaterielRepository reservationMaterielRepository,
+                           Clock clock) {
         this.materielRepository = materielRepository;
         this.reservationMaterielRepository = reservationMaterielRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -89,7 +93,7 @@ public class MaterielManager implements MaterielService {
         Materiel materiel = trouverParId(id);
         boolean reservationsBloquantes = reservationMaterielRepository
                 .existsByMaterielIdAndStatutInAndDateFinAfter(
-                        id, STATUTS_BLOQUANTS, LocalDateTime.now());
+                        id, STATUTS_BLOQUANTS, LocalDateTime.now(clock));
         if (reservationsBloquantes) {
             throw new BusinessException(
                     "Impossible de désactiver ce matériel : des réservations sont en cours ou à venir.");
