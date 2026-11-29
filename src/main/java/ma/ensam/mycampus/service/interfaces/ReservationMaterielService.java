@@ -19,6 +19,8 @@ public interface ReservationMaterielService {
 
     List<ReservationMateriel> listerParStatut(StatutReservation statut);
 
+    void annulerReservationsExpirees();
+
     ReservationMateriel valider(Long id, Long decideurId);
 
     ReservationMateriel refuser(Long id, Long decideurId, String motif);

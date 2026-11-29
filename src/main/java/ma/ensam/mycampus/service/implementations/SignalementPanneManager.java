@@ -17,6 +17,7 @@ import ma.ensam.mycampus.service.interfaces.SignalementPanneService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -35,15 +36,18 @@ public class SignalementPanneManager implements SignalementPanneService {
     private final MaterielRepository materielRepository;
     private final ReservationMaterielRepository reservationRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final Clock clock;
 
     public SignalementPanneManager(SignalementPanneRepository signalementRepository,
                                    MaterielRepository materielRepository,
                                    ReservationMaterielRepository reservationRepository,
-                                   UtilisateurRepository utilisateurRepository) {
+                                   UtilisateurRepository utilisateurRepository,
+                                   Clock clock) {
         this.signalementRepository = signalementRepository;
         this.materielRepository = materielRepository;
         this.reservationRepository = reservationRepository;
         this.utilisateurRepository = utilisateurRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -94,7 +98,7 @@ public class SignalementPanneManager implements SignalementPanneService {
             // Le gestionnaire décide lui-même : la panne est validée tout de suite
             signalement.setStatut(StatutSignalement.VALIDEE);
             signalement.setDecideur(auteur);
-            signalement.setDateDecision(LocalDateTime.now());
+            signalement.setDateDecision(LocalDateTime.now(clock));
             SignalementPanne enregistre = signalementRepository.save(signalement);
             appliquerPanne(materiel);
             return enregistre;
@@ -121,7 +125,7 @@ public class SignalementPanneManager implements SignalementPanneService {
 
         signalement.setStatut(StatutSignalement.VALIDEE);
         signalement.setDecideur(gestionnaire);
-        signalement.setDateDecision(LocalDateTime.now());
+        signalement.setDateDecision(LocalDateTime.now(clock));
         SignalementPanne enregistre = signalementRepository.save(signalement);
 
         // Les effets de la panne ne sont appliqués qu'ici, dans la même transaction
@@ -144,7 +148,7 @@ public class SignalementPanneManager implements SignalementPanneService {
 
         signalement.setStatut(StatutSignalement.REFUSEE);
         signalement.setDecideur(gestionnaire);
-        signalement.setDateDecision(LocalDateTime.now());
+        signalement.setDateDecision(LocalDateTime.now(clock));
         signalement.setMotifRefus(motif);
         return signalementRepository.save(signalement);
     }
@@ -164,7 +168,7 @@ public class SignalementPanneManager implements SignalementPanneService {
 
         signalement.setResolu(true);
         signalement.setResoluPar(gestionnaire);
-        signalement.setDateResolution(LocalDateTime.now());
+        signalement.setDateResolution(LocalDateTime.now(clock));
         SignalementPanne enregistre = signalementRepository.save(signalement);
 
         Materiel materiel = signalement.getMateriel();
@@ -226,7 +230,7 @@ public class SignalementPanneManager implements SignalementPanneService {
     private void annulerReservationsFutures(Materiel materiel) {
         List<ReservationMateriel> futures = reservationRepository
                 .findByMaterielIdAndStatutInAndDateDebutAfter(
-                        materiel.getId(), STATUTS_BLOQUANTS, LocalDateTime.now());
+                        materiel.getId(), STATUTS_BLOQUANTS, LocalDateTime.now(clock));
         for (ReservationMateriel reservation : futures) {
             reservation.setStatut(StatutReservation.ANNULEE);
             reservation.setMotif("Annulée automatiquement : panne du matériel " + materiel.getNom());

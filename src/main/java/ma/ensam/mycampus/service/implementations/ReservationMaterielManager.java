@@ -14,6 +14,7 @@ import ma.ensam.mycampus.service.interfaces.ReservationMaterielService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,13 +29,16 @@ public class ReservationMaterielManager implements ReservationMaterielService {
     private final ReservationMaterielRepository reservationRepository;
     private final MaterielRepository materielRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final Clock clock;
 
     public ReservationMaterielManager(ReservationMaterielRepository reservationRepository,
                                       MaterielRepository materielRepository,
-                                      UtilisateurRepository utilisateurRepository) {
+                                      UtilisateurRepository utilisateurRepository,
+                                      Clock clock) {
         this.reservationRepository = reservationRepository;
         this.materielRepository = materielRepository;
         this.utilisateurRepository = utilisateurRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -46,7 +50,7 @@ public class ReservationMaterielManager implements ReservationMaterielService {
         if (!dateDebut.isBefore(dateFin)) {
             throw new BusinessException("La date de début doit être antérieure à la date de fin.");
         }
-        if (!dateDebut.isAfter(LocalDateTime.now())) {
+        if (!dateDebut.isAfter(LocalDateTime.now(clock))) {
             throw new BusinessException("La date de début doit être dans le futur.");
         }
 
@@ -85,30 +89,49 @@ public class ReservationMaterielManager implements ReservationMaterielService {
 
     @Override
     public List<ReservationMateriel> listerTout() {
+        annulerReservationsExpirees();
         return reservationRepository.findAll();
     }
 
     @Override
     public List<ReservationMateriel> listerParDemandeur(Long demandeurId) {
+        annulerReservationsExpirees();
         return reservationRepository.findByDemandeurId(demandeurId);
     }
 
     @Override
     public List<ReservationMateriel> listerParStatut(StatutReservation statut) {
+        annulerReservationsExpirees();
         return reservationRepository.findByStatut(statut);
     }
 
     @Override
+    public void annulerReservationsExpirees() {
+        LocalDateTime maintenant = LocalDateTime.now(clock);
+        List<ReservationMateriel> candidates = reservationRepository
+                .findByStatutAndDateDebutLessThanEqual(StatutReservation.EN_ATTENTE, maintenant);
+        List<ReservationMateriel> expirees = new ArrayList<>();
+        for (ReservationMateriel reservation : candidates) {
+            if (annulerSiExpiree(reservation, maintenant)) {
+                expirees.add(reservation);
+            }
+        }
+        reservationRepository.saveAll(expirees);
+    }
+
+    @Override
+    @Transactional(noRollbackFor = BusinessException.class)
     public ReservationMateriel valider(Long id, Long decideurId) {
         Utilisateur decideur = chargerGestionnaire(decideurId);
         ReservationMateriel reservation = chargerEnAttente(id);
         reservation.setStatut(StatutReservation.VALIDEE);
         reservation.setDecideur(decideur);
-        reservation.setDateDecision(LocalDateTime.now());
+        reservation.setDateDecision(LocalDateTime.now(clock));
         return reservationRepository.save(reservation);
     }
 
     @Override
+    @Transactional(noRollbackFor = BusinessException.class)
     public ReservationMateriel refuser(Long id, Long decideurId, String motif) {
         if (motif == null || motif.isBlank()) {
             throw new BusinessException("Un motif est obligatoire pour refuser une réservation.");
@@ -118,7 +141,7 @@ public class ReservationMaterielManager implements ReservationMaterielService {
         reservation.setStatut(StatutReservation.REFUSEE);
         reservation.setMotif(motif);
         reservation.setDecideur(decideur);
-        reservation.setDateDecision(LocalDateTime.now());
+        reservation.setDateDecision(LocalDateTime.now(clock));
         return reservationRepository.save(reservation);
     }
 
@@ -131,7 +154,7 @@ public class ReservationMaterielManager implements ReservationMaterielService {
         if (!STATUTS_BLOQUANTS.contains(reservation.getStatut())) {
             throw new BusinessException("Cette réservation ne peut plus être annulée.");
         }
-        if (!reservation.getDateDebut().isAfter(LocalDateTime.now())) {
+        if (!reservation.getDateDebut().isAfter(LocalDateTime.now(clock))) {
             throw new BusinessException("Impossible d'annuler une réservation déjà commencée.");
         }
         reservation.setStatut(StatutReservation.ANNULEE);
@@ -141,7 +164,7 @@ public class ReservationMaterielManager implements ReservationMaterielService {
     public void annulerReservationsBloquantes(Long etudiantId) {
         List<ReservationMateriel> aAnnuler = reservationRepository
                 .findByDemandeurIdAndStatutInAndDateFinAfter(
-                        etudiantId, STATUTS_BLOQUANTS, LocalDateTime.now());
+                        etudiantId, STATUTS_BLOQUANTS, LocalDateTime.now(clock));
         for (ReservationMateriel reservation : aAnnuler) {
             reservation.setStatut(StatutReservation.ANNULEE);
             reservation.setMotif("Annulée automatiquement : compte de l'étudiant désactivé");
@@ -188,10 +211,27 @@ public class ReservationMaterielManager implements ReservationMaterielService {
     }
 
     private ReservationMateriel chargerEnAttente(Long id) {
-        ReservationMateriel reservation = trouverParId(id);
+        ReservationMateriel reservation = reservationRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new BusinessException("Réservation introuvable."));
+        if (annulerSiExpiree(reservation, LocalDateTime.now(clock))) {
+            reservationRepository.save(reservation);
+            throw new BusinessException(
+                    "Cette réservation a expiré et a été annulée automatiquement.");
+        }
         if (reservation.getStatut() != StatutReservation.EN_ATTENTE) {
             throw new BusinessException("Seule une réservation EN_ATTENTE peut être traitée.");
         }
         return reservation;
+    }
+
+    private boolean annulerSiExpiree(
+            ReservationMateriel reservation, LocalDateTime maintenant) {
+        if (!reservation.getStatut().estExpiree(reservation.getDateDebut(), maintenant)) {
+            return false;
+        }
+        reservation.setStatut(StatutReservation.ANNULEE);
+        reservation.setMotif(StatutReservation.MOTIF_EXPIRATION);
+        reservation.setDateDecision(maintenant);
+        return true;
     }
 }

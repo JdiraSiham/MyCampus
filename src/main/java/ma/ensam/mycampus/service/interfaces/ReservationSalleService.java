@@ -20,6 +20,8 @@ public interface ReservationSalleService {
 
     List<ReservationSalle> listerParStatut(StatutReservation statut);
 
+    void annulerReservationsExpirees();
+
     List<Salle> rechercherSallesDisponibles(LocalDateTime dateDebut, LocalDateTime dateFin);
 
     ReservationSalle valider(Long id, Long decideurId);
