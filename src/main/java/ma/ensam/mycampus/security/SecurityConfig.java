@@ -25,7 +25,7 @@ public class SecurityConfig {
                         // ADMIN
                         .requestMatchers("/types-document/**").hasRole("ADMIN")
 
-                        // ----- GESTIONNAIRE -----
+                        //  GESTIONNAIRE 
                         .requestMatchers("/demandes/gestion", "/demandes/prendre-en-charge",
                                 "/demandes/prete", "/demandes/rejeter")
                         .hasRole("GESTIONNAIRE")
