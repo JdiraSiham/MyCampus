@@ -222,11 +222,12 @@ public class ReservationSalleManager implements ReservationSalleService {
     }
 
     private boolean annulerSiExpiree(ReservationSalle reservation, LocalDateTime maintenant) {
-        if (!reservation.getStatut().estExpiree(reservation.getDateDebut(), maintenant)) {
+        if (reservation.getStatut() != StatutReservation.EN_ATTENTE
+                || reservation.getDateDebut().isAfter(maintenant)) {
             return false;
         }
         reservation.setStatut(StatutReservation.ANNULEE);
-        reservation.setMotif(StatutReservation.MOTIF_EXPIRATION);
+        reservation.setMotif("Réservation annulée automatiquement car la date prévue est dépassée sans validation du gestionnaire.");
         reservation.setDateDecision(maintenant);
         return true;
     }
