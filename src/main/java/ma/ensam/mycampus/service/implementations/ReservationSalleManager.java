@@ -10,6 +10,7 @@ import ma.ensam.mycampus.dao.repositories.SalleRepository;
 import ma.ensam.mycampus.dao.repositories.UtilisateurRepository;
 import ma.ensam.mycampus.service.BusinessException;
 import ma.ensam.mycampus.service.interfaces.ReservationSalleService;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -110,6 +111,9 @@ public class ReservationSalleManager implements ReservationSalleService {
     }
 
     @Override
+    @Scheduled(
+            fixedDelayString = "${mycampus.reservations.expiration-interval-ms:60000}",
+            initialDelayString = "${mycampus.reservations.expiration-initial-delay-ms:0}")
     public void annulerReservationsExpirees() {
         LocalDateTime maintenant = LocalDateTime.now(clock);
         List<ReservationSalle> candidates = reservationRepository
@@ -218,11 +222,12 @@ public class ReservationSalleManager implements ReservationSalleService {
     }
 
     private boolean annulerSiExpiree(ReservationSalle reservation, LocalDateTime maintenant) {
-        if (!reservation.getStatut().estExpiree(reservation.getDateDebut(), maintenant)) {
+        if (reservation.getStatut() != StatutReservation.EN_ATTENTE
+                || reservation.getDateDebut().isAfter(maintenant)) {
             return false;
         }
         reservation.setStatut(StatutReservation.ANNULEE);
-        reservation.setMotif(StatutReservation.MOTIF_EXPIRATION);
+        reservation.setMotif("Réservation annulée automatiquement car la date prévue est dépassée sans validation du gestionnaire.");
         reservation.setDateDecision(maintenant);
         return true;
     }
